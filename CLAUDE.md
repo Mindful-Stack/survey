@@ -32,35 +32,37 @@ cd Survey.Web && dotnet ef migrations add <MigrationName>
 
 ## Architecture
 
-This is an ASP.NET Core Razor Pages application targeting .NET 10.0. It implements an anonymous survey system where users fill in text-based surveys stored in SQL Server.
+See [docs/architecture.md](docs/architecture.md) for full system architecture with diagrams.
 
-**Solution structure:** `Survey.slnx` with two projects: `Survey.Web` (app) and `Survey.Tests` (xUnit tests).
+This is an ASP.NET Core Razor Pages app (.NET 10.0) implementing an anonymous survey system. Users fill in text-based surveys stored in SQL Server. No authentication, no tracking.
 
-**Data layer:** EF Core with SQL Server. `Survey.Web/Data/SurveyDbContext.cs` exposes `DbSet<SurveyForm>`, `DbSet<Question>`, and `DbSet<Response>`. Migrations live in `Survey.Web/Migrations/`. Seed data in `Survey.Web/Data/SeedData.cs` runs on startup.
+**Solution:** `Survey.slnx` with two projects — `Survey.Web` (app) and `Survey.Tests` (xUnit).
 
-**Entity naming:** The survey entity is named `SurveyForm` (not `Survey`) to avoid collision with the `Survey.Web` namespace. The DbSet is `SurveyForms`.
+**Data layer:** EF Core with SQL Server. `SurveyDbContext` exposes three DbSets: `SurveyForms`, `Questions`, `Responses`. Migrations in `Survey.Web/Migrations/`. Seed data in `SeedData.cs` runs on startup.
 
-**Request pipeline** (configured in `Survey.Web/Program.cs`): DbContext registration → Auto-migrate + seed on startup → Exception handling → HSTS → HTTPS redirection → Routing → Authorization → Static assets → Razor Pages.
+**Entity naming:** The survey entity is `SurveyForm` (not `Survey`) to avoid collision with the `Survey.Web` namespace.
 
 **Page flow:**
 - `/` (Index) — lists active surveys
 - `/Survey/{id}` — displays survey form, handles submission via POST
 - `/ThankYou` — confirmation after submission
 
-**Razor Pages pattern:** Pages live in `Survey.Web/Pages/` and are auto-routed by filename. Each page has a codebehind `PageModel` class. Handler methods follow the `OnGetAsync()`/`OnPostAsync()` convention.
+**Startup pipeline** (in `Program.cs`): Register services → auto-migrate DB → seed data → middleware (exception handling, HSTS, HTTPS, routing, auth, static assets, Razor Pages).
 
-**Shared layout:** `Pages/Shared/_Layout.cshtml` is the master template. Files prefixed with `_` are shared partials or configuration.
+**Form binding:** The survey form uses `Dictionary<int, string> Answers` with `[BindProperty]`. Textareas are named `Answers[{questionId}]` so ASP.NET model binding populates the dictionary automatically.
 
-**Static assets:** Served from `Survey.Web/wwwroot/` via `MapStaticAssets()`. Includes Bootstrap 5, jQuery, and jQuery Validation libraries under `wwwroot/lib/`.
+**Submission grouping:** Each form submission generates a `Guid` stored as `SubmissionGroupId` on every `Response` record, tying answers from one submission together without identifying the user.
 
 ## Testing
 
-Tests use xUnit with EF Core's SQLite in-memory provider. The shared helper `Survey.Tests/Helpers/TestDbContext.cs` creates isolated in-memory database contexts for each test. PageModel classes are tested by instantiating them directly with a test DbContext — no need for integration test infrastructure.
+Tests use xUnit with EF Core's SQLite in-memory provider. `Survey.Tests/Helpers/TestDbContext.cs` creates isolated in-memory database contexts. PageModels are tested by direct instantiation with a test DbContext — no HTTP host needed.
+
+**Known quirk:** EF Core filtered `Include` ordering (`.Include(s => s.Questions.OrderBy(...))`) is not reliable with SQLite in-memory. Use explicit in-memory re-sort after loading.
 
 ## Key Conventions
 
-- Nullable reference types are enabled (`<Nullable>enable</Nullable>`)
-- Implicit usings are enabled (no need to import System.* namespaces)
-- Tag Helpers are used in Razor templates (`asp-page`, `asp-append-version`, etc.)
-- CSS scoping: layout-specific styles go in `_Layout.cshtml.css` alongside the layout file
-- Primary constructors used for dependency injection in PageModels
+- Nullable reference types enabled
+- Implicit usings enabled
+- Primary constructors for DI in PageModels: `public class IndexModel(SurveyDbContext context) : PageModel`
+- Tag Helpers in Razor templates (`asp-page`, `asp-route-id`, `asp-append-version`)
+- Surveys are managed via seed data or direct DB inserts — no admin UI
