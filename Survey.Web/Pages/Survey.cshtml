@@ -1,0 +1,30 @@
+@page "{id:int}"
+@model SurveyModel
+@{
+    ViewData["Title"] = Model.SurveyForm!.Title;
+}
+
+<h1>@Model.SurveyForm.Title</h1>
+
+@if (Model.SurveyForm.Description is not null)
+{
+    <p class="lead">@Model.SurveyForm.Description</p>
+}
+
+<form method="post">
+    @foreach (var question in Model.SurveyForm.Questions)
+    {
+        <div class="mb-3">
+            <label class="form-label fw-bold">@question.Text</label>
+            <textarea name="Answers[@question.Id]"
+                      class="form-control"
+                      rows="3"
+                      required></textarea>
+        </div>
+    }
+    <button type="submit" class="btn btn-primary">Submit</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
