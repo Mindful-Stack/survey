@@ -1,10 +1,27 @@
-﻿@page
+@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Surveys";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<h1>Available Surveys</h1>
+
+@if (Model.Surveys.Count == 0)
+{
+    <p>No surveys available at this time.</p>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var survey in Model.Surveys)
+        {
+            <a asp-page="/Survey" asp-route-id="@survey.Id" class="list-group-item list-group-item-action">
+                <h5 class="mb-1">@survey.Title</h5>
+                @if (survey.Description is not null)
+                {
+                    <p class="mb-0 text-muted">@survey.Description</p>
+                }
+            </a>
+        }
+    </div>
+}
