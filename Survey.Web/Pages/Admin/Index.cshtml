@@ -1,0 +1,65 @@
+@page
+@model Survey.Web.Pages.Admin.AdminIndexModel
+@{
+    ViewData["Title"] = "Manage Surveys";
+}
+
+<h1>Manage Surveys</h1>
+
+<a asp-page="/Admin/Create" class="btn btn-primary mb-3">Create New Survey</a>
+
+@if (Model.Surveys.Count == 0)
+{
+    <div class="alert alert-info">No surveys yet. Create one to get started.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Questions</th>
+                <th>Responses</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var survey in Model.Surveys)
+            {
+                <tr>
+                    <td>@survey.Title</td>
+                    <td>
+                        @if (survey.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactive</span>
+                        }
+                    </td>
+                    <td>@survey.QuestionCount</td>
+                    <td>@survey.ResponseCount</td>
+                    <td>
+                        @if (!survey.HasResponses)
+                        {
+                            <a asp-page="/Admin/Edit" asp-route-id="@survey.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        }
+                        <form method="post" asp-page="/Admin/ToggleActive" asp-route-id="@survey.Id" class="d-inline">
+                            @if (survey.IsActive)
+                            {
+                                <button type="submit" class="btn btn-sm btn-outline-warning">Deactivate</button>
+                            }
+                            else
+                            {
+                                <button type="submit" class="btn btn-sm btn-outline-success">Activate</button>
+                            }
+                        </form>
+                        <a asp-page="/Admin/Results" asp-route-id="@survey.Id" class="btn btn-sm btn-outline-secondary">Results</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

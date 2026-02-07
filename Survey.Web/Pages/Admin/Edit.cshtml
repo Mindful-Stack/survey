@@ -1,0 +1,69 @@
+@page "{id:int}"
+@model Survey.Web.Pages.Admin.EditModel
+@{
+    ViewData["Title"] = "Edit Survey";
+}
+
+<h1>Edit Survey</h1>
+
+@if (Model.HasResponses)
+{
+    <div class="alert alert-warning">
+        This survey has received responses and cannot be edited.
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label fw-bold">Title</label>
+        <input class="form-control" value="@Model.Title" disabled />
+    </div>
+    <div class="mb-3">
+        <label class="form-label fw-bold">Description</label>
+        <textarea class="form-control" rows="2" disabled>@Model.Description</textarea>
+    </div>
+    <h5>Questions</h5>
+    @foreach (var question in Model.Questions)
+    {
+        <div class="input-group mb-2">
+            <input class="form-control" value="@question" disabled />
+        </div>
+    }
+    <a asp-page="/Admin/Index" class="btn btn-outline-secondary">Back</a>
+}
+else
+{
+    <form method="post" asp-route-id="@Model.SurveyId">
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+        </div>
+
+        <h5>Questions</h5>
+        <span asp-validation-for="Questions" class="text-danger"></span>
+        <div id="questionList">
+            @foreach (var question in Model.Questions)
+            {
+                <div class="question-row input-group mb-2">
+                    <input type="text" name="Questions" class="form-control" value="@question" />
+                    <button type="button" class="btn btn-outline-secondary btn-move-up" title="Move up">&uarr;</button>
+                    <button type="button" class="btn btn-outline-secondary btn-move-down" title="Move down">&darr;</button>
+                    <button type="button" class="btn btn-outline-danger btn-remove-question" title="Remove">&times;</button>
+                </div>
+            }
+        </div>
+        <button type="button" id="btnAddQuestion" class="btn btn-outline-primary btn-sm mb-3">+ Add Question</button>
+
+        <div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a asp-page="/Admin/Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <script src="~/js/admin-questions.js" asp-append-version="true"></script>
+}

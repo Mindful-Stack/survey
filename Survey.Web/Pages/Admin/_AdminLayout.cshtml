@@ -1,0 +1,23 @@
+@{
+    Layout = "/Pages/Shared/_Layout.cshtml";
+}
+
+<nav class="navbar navbar-expand-sm bg-dark navbar-dark mb-3 rounded">
+    <div class="container-fluid">
+        <span class="navbar-brand">Admin</span>
+        <div class="navbar-nav">
+            <a class="nav-link" asp-page="/Admin/Index">All Surveys</a>
+            <a class="nav-link" asp-page="/Admin/Create">Create New</a>
+        </div>
+        <form method="post" asp-page="/Admin/Logout" class="d-flex">
+            <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+        </form>
+    </div>
+</nav>
+
+@RenderBody()
+
+@if (IsSectionDefined("Scripts"))
+{
+    @RenderSection("Scripts", required: false)
+}

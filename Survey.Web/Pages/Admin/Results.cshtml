@@ -1,0 +1,107 @@
+@page "{id:int}"
+@using System.Text.Json
+@model Survey.Web.Pages.Admin.ResultsModel
+@{
+    ViewData["Title"] = $"Results — {Model.SurveyTitle}";
+}
+
+<h1>@Model.SurveyTitle</h1>
+@if (Model.SurveyDescription is not null)
+{
+    <p class="text-muted">@Model.SurveyDescription</p>
+}
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Total Submissions</h5>
+                <p class="card-text display-6">@Model.TotalSubmissions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">First Response</h5>
+                <p class="card-text">@(Model.EarliestSubmission?.ToString("g") ?? "—")</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">Latest Response</h5>
+                <p class="card-text">@(Model.LatestSubmission?.ToString("g") ?? "—")</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.TotalSubmissions == 0)
+{
+    <div class="alert alert-info">No responses have been submitted for this survey yet.</div>
+}
+else
+{
+    <div class="mb-4">
+        <h2>Submissions Over Time</h2>
+        <canvas id="submissionsChart" height="100"></canvas>
+    </div>
+
+    <h2>Responses by Question</h2>
+    @foreach (var question in Model.QuestionResults)
+    {
+        <div class="card mb-3">
+            <div class="card-header">
+                <strong>@question.QuestionText</strong>
+                <span class="badge bg-secondary ms-2">@question.Responses.Count responses</span>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var response in question.Responses)
+                {
+                    <li class="list-group-item">
+                        <div>@response.AnswerText</div>
+                        <small class="text-muted">@response.SubmittedAt.ToString("g")</small>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+}
+
+<div class="mt-3">
+    <a asp-page="/Admin/Index" class="btn btn-outline-secondary">Back to Surveys</a>
+</div>
+
+@section Scripts {
+    @if (Model.TotalSubmissions > 0)
+    {
+        <script src="~/lib/chart.js/dist/chart.umd.min.js"></script>
+        <script>
+            const chartData = @Html.Raw(JsonSerializer.Serialize(Model.SubmissionsOverTime));
+            const ctx = document.getElementById('submissionsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: chartData.map(d => d.date),
+                    datasets: [{
+                        label: 'Submissions',
+                        data: chartData.map(d => d.count),
+                        backgroundColor: 'rgba(13, 110, 253, 0.5)',
+                        borderColor: 'rgba(13, 110, 253, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        </script>
+    }
+}

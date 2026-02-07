@@ -1,0 +1,40 @@
+@page
+@model Survey.Web.Pages.Admin.CreateModel
+@{
+    ViewData["Title"] = "Create Survey";
+}
+
+<h1>Create Survey</h1>
+
+<form method="post">
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+    </div>
+
+    <h5>Questions</h5>
+    <span asp-validation-for="Questions" class="text-danger"></span>
+    <div id="questionList">
+        <div class="question-row input-group mb-2">
+            <input type="text" name="Questions" class="form-control" placeholder="Enter question text" />
+            <button type="button" class="btn btn-outline-secondary btn-move-up" title="Move up">&uarr;</button>
+            <button type="button" class="btn btn-outline-secondary btn-move-down" title="Move down">&darr;</button>
+            <button type="button" class="btn btn-outline-danger btn-remove-question" title="Remove">&times;</button>
+        </div>
+    </div>
+    <button type="button" id="btnAddQuestion" class="btn btn-outline-primary btn-sm mb-3">+ Add Question</button>
+
+    <div>
+        <button type="submit" class="btn btn-primary">Create Survey</button>
+        <a asp-page="/Admin/Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/admin-questions.js" asp-append-version="true"></script>
+}

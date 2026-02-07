@@ -15,13 +15,20 @@ else
     <div class="list-group">
         @foreach (var survey in Model.Surveys)
         {
-            <a asp-page="/Survey" asp-route-id="@survey.Id" class="list-group-item list-group-item-action">
-                <h5 class="mb-1">@survey.Title</h5>
-                @if (survey.Description is not null)
-                {
-                    <p class="mb-0 text-muted">@survey.Description</p>
-                }
-            </a>
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="mb-1">@survey.Title</h5>
+                        @if (survey.Description is not null)
+                        {
+                            <p class="mb-0 text-muted">@survey.Description</p>
+                        }
+                    </div>
+                    <div>
+                        <a asp-page="/Survey" asp-route-id="@survey.Id" class="btn btn-primary btn-sm">Take Survey</a>
+                    </div>
+                </div>
+            </div>
         }
     </div>
 }
